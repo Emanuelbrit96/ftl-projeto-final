@@ -1,5 +1,5 @@
 {
-  "versao_contrato": 1,
+  "versao_contrato": 2,
   "metadados": {
     "unidade_distancia": "metro",
     "unidade_percentual": "0 a 100",
@@ -8,54 +8,14 @@
     "aviso_percentis": "Mediana e P90 ponderados pela população estimada com rota. Percentuais por distância usam toda a população estimada da região.",
     "aviso_unidades": "Camada do portal Salvador Dados com metadados de 2021. O funcionamento atual das unidades não foi verificado.",
     "aviso_rendimento": "Indicador aproximado: médias setoriais dos responsáveis com rendimento ponderadas pelo total de responsáveis e pela fração territorial do setor. Não equivale à média regional exata nem à renda domiciliar per capita. Valores em reais de 2022.",
-    "aviso_bairros": "Associação à Prefeitura-Bairro pela maior área de sobreposição. Não foram calculados indicadores por bairro."
+    "aviso_bairros": "Associação à Prefeitura-Bairro pela maior área de sobreposição. Não foram calculados indicadores por bairro.",
+    "competencia_cnes": "202610",
+    "aviso_populacao": "População estimada no recorte das Prefeituras-Bairro, distribuída proporcionalmente à área a partir do Censo 2022.",
+    "aviso_esf": "Equipes de Saúde da Família do CNES 202610, ativadas até 31/10/2026 e sem desativação até essa data. A situação cadastral não comprova funcionamento efetivo ou equipe completa.",
+    "aviso_esf_pendencias": "Total municipal: 392 equipes candidatas, sendo 383 regionalizadas e nove com localização pendente em três estabelecimentos. Os indicadores regionais excluem essas nove equipes.",
+    "aviso_esf_razoes": "Razões calculadas com população estimada derivada do Censo 2022 e equipes cadastradas em outubro de 2026. População por equipe não representa pessoas cadastradas ou atendidas. No município, o denominador é a população do recorte analisado."
   },
   "regioes": {
-    "II": {
-      "qtd_bairros": 19,
-      "pop_estimada": 258468.869017089,
-      "qtd_ubs": 3,
-      "qtd_usf": 24,
-      "total_unidades": 27,
-      "unidades_por_10_mil": 1.0446132295,
-      "mediana_m": 627.8182658651,
-      "p90_m": 1190.8880745462,
-      "pct_ate_1333m": 93.4996395235,
-      "pop_sem_rota": 13.0276143718,
-      "pct_sem_rota": 0.0050403031,
-      "rendimento_setorial_ponderado_rs": 1469.1801724739,
-      "pct_ate_1km": 81.8652342984
-    },
-    "VII": {
-      "qtd_bairros": 19,
-      "pop_estimada": 297579.8004410797,
-      "qtd_ubs": 5,
-      "qtd_usf": 9,
-      "total_unidades": 14,
-      "unidades_por_10_mil": 0.4704620401,
-      "mediana_m": 642.5961850499,
-      "p90_m": 1053.3808373481,
-      "pct_ate_1333m": 97.8723717905,
-      "pop_sem_rota": 562.2099154226,
-      "pct_sem_rota": 0.1889274455,
-      "rendimento_setorial_ponderado_rs": 1613.0208462625,
-      "pct_ate_1km": 86.7777624738
-    },
-    "VIII": {
-      "qtd_bairros": 22,
-      "pop_estimada": 317896.4420005708,
-      "qtd_ubs": 10,
-      "qtd_usf": 9,
-      "total_unidades": 19,
-      "unidades_por_10_mil": 0.5976789133,
-      "mediana_m": 688.4046066352,
-      "p90_m": 1441.9769872317,
-      "pct_ate_1333m": 86.3610533527,
-      "pop_sem_rota": 1101.5081868497,
-      "pct_sem_rota": 0.3464990611,
-      "rendimento_setorial_ponderado_rs": 2206.4684007938,
-      "pct_ate_1km": 71.9037610307
-    },
     "I": {
       "qtd_bairros": 23,
       "pop_estimada": 238643.078116776,
@@ -69,37 +29,34 @@
       "pop_sem_rota": 2027.000057987,
       "pct_sem_rota": 0.8493856491,
       "rendimento_setorial_ponderado_rs": 4296.8515075226,
-      "pct_ate_1km": 68.1089471248
+      "pct_ate_1km": 68.1089471248,
+      "esf": {
+        "total_esf": 48,
+        "estabelecimentos_com_esf": 14,
+        "esf_por_10_mil": 2.0113719777161103,
+        "pop_estimada_por_esf": 4971.730794099501
+      }
     },
-    "V": {
-      "qtd_bairros": 14,
-      "pop_estimada": 146910.1542999557,
-      "qtd_ubs": 2,
-      "qtd_usf": 5,
-      "total_unidades": 7,
-      "unidades_por_10_mil": 0.4764816995,
-      "mediana_m": 786.3747935151,
-      "p90_m": 1390.8870561157,
-      "pct_ate_1333m": 88.1497756087,
-      "pop_sem_rota": 35.1314368065,
-      "pct_sem_rota": 0.0239135525,
-      "rendimento_setorial_ponderado_rs": 1823.0323503052,
-      "pct_ate_1km": 71.2889005831
-    },
-    "IX": {
-      "qtd_bairros": 13,
-      "pop_estimada": 173315.8900224638,
-      "qtd_ubs": 5,
-      "qtd_usf": 8,
-      "total_unidades": 13,
-      "unidades_por_10_mil": 0.7500754835,
-      "mediana_m": 797.6706980519,
-      "p90_m": 1505.9559470869,
-      "pct_ate_1333m": 83.6828655466,
-      "pop_sem_rota": 1171.5316480961,
-      "pct_sem_rota": 0.6759516672,
-      "rendimento_setorial_ponderado_rs": 2092.278602242,
-      "pct_ate_1km": 65.1648282492
+    "II": {
+      "qtd_bairros": 19,
+      "pop_estimada": 258468.869017089,
+      "qtd_ubs": 3,
+      "qtd_usf": 24,
+      "total_unidades": 27,
+      "unidades_por_10_mil": 1.0446132295,
+      "mediana_m": 627.8182658651,
+      "p90_m": 1190.8880745462,
+      "pct_ate_1333m": 93.4996395235,
+      "pop_sem_rota": 13.0276143718,
+      "pct_sem_rota": 0.0050403031,
+      "rendimento_setorial_ponderado_rs": 1469.1801724739,
+      "pct_ate_1km": 81.8652342984,
+      "esf": {
+        "total_esf": 50,
+        "estabelecimentos_com_esf": 18,
+        "esf_por_10_mil": 1.934468943596228,
+        "pop_estimada_por_esf": 5169.377380341781
+      }
     },
     "III": {
       "qtd_bairros": 17,
@@ -114,22 +71,13 @@
       "pop_sem_rota": 1080.0577360966,
       "pct_sem_rota": 0.5626321022,
       "rendimento_setorial_ponderado_rs": 1658.5931801383,
-      "pct_ate_1km": 61.7131894276
-    },
-    "X": {
-      "qtd_bairros": 4,
-      "pop_estimada": 76518.1420124799,
-      "qtd_ubs": 1,
-      "qtd_usf": 5,
-      "total_unidades": 6,
-      "unidades_por_10_mil": 0.7841277692,
-      "mediana_m": 958.5984897653,
-      "p90_m": 2330.5900645544,
-      "pct_ate_1333m": 66.3446650048,
-      "pop_sem_rota": 980.930585056,
-      "pct_sem_rota": 1.2819581857,
-      "rendimento_setorial_ponderado_rs": 1492.6726213787,
-      "pct_ate_1km": 52.0546420612
+      "pct_ate_1km": 61.7131894276,
+      "esf": {
+        "total_esf": 28,
+        "estabelecimentos_com_esf": 8,
+        "esf_por_10_mil": 1.4585978448938772,
+        "pop_estimada_por_esf": 6855.899338537392
+      }
     },
     "IV": {
       "qtd_bairros": 17,
@@ -144,7 +92,55 @@
       "pop_sem_rota": 3710.3274552522,
       "pct_sem_rota": 0.959767752,
       "rendimento_setorial_ponderado_rs": 4010.8237796649,
-      "pct_ate_1km": 44.9521180048
+      "pct_ate_1km": 44.9521180048,
+      "esf": {
+        "total_esf": 51,
+        "estabelecimentos_com_esf": 15,
+        "esf_por_10_mil": 1.319240847095659,
+        "pop_estimada_por_esf": 7580.117021099858
+      }
+    },
+    "IX": {
+      "qtd_bairros": 13,
+      "pop_estimada": 173315.8900224638,
+      "qtd_ubs": 5,
+      "qtd_usf": 8,
+      "total_unidades": 13,
+      "unidades_por_10_mil": 0.7500754835,
+      "mediana_m": 797.6706980519,
+      "p90_m": 1505.9559470869,
+      "pct_ate_1333m": 83.6828655466,
+      "pop_sem_rota": 1171.5316480961,
+      "pct_sem_rota": 0.6759516672,
+      "rendimento_setorial_ponderado_rs": 2092.278602242,
+      "pct_ate_1km": 65.1648282492,
+      "esf": {
+        "total_esf": 14,
+        "estabelecimentos_com_esf": 4,
+        "esf_por_10_mil": 0.8077735975729307,
+        "pop_estimada_por_esf": 12379.706430175987
+      }
+    },
+    "V": {
+      "qtd_bairros": 14,
+      "pop_estimada": 146910.1542999557,
+      "qtd_ubs": 2,
+      "qtd_usf": 5,
+      "total_unidades": 7,
+      "unidades_por_10_mil": 0.4764816995,
+      "mediana_m": 786.3747935151,
+      "p90_m": 1390.8870561157,
+      "pct_ate_1333m": 88.1497756087,
+      "pop_sem_rota": 35.1314368065,
+      "pct_sem_rota": 0.0239135525,
+      "rendimento_setorial_ponderado_rs": 1823.0323503052,
+      "pct_ate_1km": 71.2889005831,
+      "esf": {
+        "total_esf": 16,
+        "estabelecimentos_com_esf": 6,
+        "esf_por_10_mil": 1.0891010275118078,
+        "pop_estimada_por_esf": 9181.884643747231
+      }
     },
     "VI": {
       "qtd_bairros": 23,
@@ -159,7 +155,97 @@
       "pop_sem_rota": 835.7528977597,
       "pct_sem_rota": 0.2592701656,
       "rendimento_setorial_ponderado_rs": 6617.8034591454,
-      "pct_ate_1km": 45.9794168813
+      "pct_ate_1km": 45.9794168813,
+      "esf": {
+        "total_esf": 60,
+        "estabelecimentos_com_esf": 18,
+        "esf_por_10_mil": 1.8613408311012245,
+        "pop_estimada_por_esf": 5372.47119544662
+      }
+    },
+    "VII": {
+      "qtd_bairros": 19,
+      "pop_estimada": 297579.8004410797,
+      "qtd_ubs": 5,
+      "qtd_usf": 9,
+      "total_unidades": 14,
+      "unidades_por_10_mil": 0.4704620401,
+      "mediana_m": 642.5961850499,
+      "p90_m": 1053.3808373481,
+      "pct_ate_1333m": 97.8723717905,
+      "pop_sem_rota": 562.2099154226,
+      "pct_sem_rota": 0.1889274455,
+      "rendimento_setorial_ponderado_rs": 1613.0208462625,
+      "pct_ate_1km": 86.7777624738,
+      "esf": {
+        "total_esf": 47,
+        "estabelecimentos_com_esf": 14,
+        "esf_por_10_mil": 1.5794082773876286,
+        "pop_estimada_por_esf": 6331.485115767654
+      }
+    },
+    "VIII": {
+      "qtd_bairros": 22,
+      "pop_estimada": 317896.4420005708,
+      "qtd_ubs": 10,
+      "qtd_usf": 9,
+      "total_unidades": 19,
+      "unidades_por_10_mil": 0.5976789133,
+      "mediana_m": 688.4046066352,
+      "p90_m": 1441.9769872317,
+      "pct_ate_1333m": 86.3610533527,
+      "pop_sem_rota": 1101.5081868497,
+      "pct_sem_rota": 0.3464990611,
+      "rendimento_setorial_ponderado_rs": 2206.4684007938,
+      "pct_ate_1km": 71.9037610307,
+      "esf": {
+        "total_esf": 50,
+        "estabelecimentos_com_esf": 13,
+        "esf_por_10_mil": 1.572839245552494,
+        "pop_estimada_por_esf": 6357.9288400114165
+      }
+    },
+    "X": {
+      "qtd_bairros": 4,
+      "pop_estimada": 76518.1420124799,
+      "qtd_ubs": 1,
+      "qtd_usf": 5,
+      "total_unidades": 6,
+      "unidades_por_10_mil": 0.7841277692,
+      "mediana_m": 958.5984897653,
+      "p90_m": 2330.5900645544,
+      "pct_ate_1333m": 66.3446650048,
+      "pop_sem_rota": 980.930585056,
+      "pct_sem_rota": 1.2819581857,
+      "rendimento_setorial_ponderado_rs": 1492.6726213787,
+      "pct_ate_1km": 52.0546420612,
+      "esf": {
+        "total_esf": 19,
+        "estabelecimentos_com_esf": 6,
+        "esf_por_10_mil": 2.483071269150936,
+        "pop_estimada_por_esf": 4027.270632235784
+      }
+    }
+  },
+  "municipio": {
+    "nome": "Salvador",
+    "pop_estimada": 2410231.797192352,
+    "qtd_bairros": 171,
+    "qtd_prefeituras_bairro": 10,
+    "qtd_ubs": 45,
+    "qtd_usf": 97,
+    "total_unidades": 142,
+    "unidades_por_10_mil": 0.5891549525046262,
+    "pct_ate_1km": 64.67880717722365,
+    "pct_ate_1333m": 79.79755122588655,
+    "pop_sem_rota": 11517.477533698091,
+    "pct_sem_rota": 0.47785767108021115,
+    "esf": {
+      "total_esf": 392,
+      "regionalizadas": 383,
+      "sem_regiao": 9,
+      "esf_por_10_mil": 1.6263995871958696,
+      "pop_estimada_por_esf": 6148.550503041714
     }
   }
 }

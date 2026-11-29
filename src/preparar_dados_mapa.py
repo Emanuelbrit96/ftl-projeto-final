@@ -23,11 +23,14 @@ unidades = gpd.read_file(
 )
 
 indicadores = pd.read_csv(
-    RAIZ / "resultados/tabelas/indicadores_por_prefeitura_bairro_revisado.csv",
+    RAIZ / "resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv",
     sep=";",
     decimal=",",
     encoding="utf-8-sig",
-    dtype={"COD_PBR": "string"},
+    dtype={
+    "COD_PBR": "string",
+    "competencia_cnes": "string",
+    },
 )
 
 
@@ -129,6 +132,77 @@ if not np.allclose(
 
 print("Indicadores: códigos, valores, contagens e percentuais validados.")
 print(f"População regional somada: {indicadores['pop_estimada'].sum():,.2f}")
+
+# Valida a extensão cadastral antes de exportá-la para o mapa.
+campos_esf = [
+    "total_esf",
+    "estabelecimentos_com_esf",
+    "esf_por_10_mil",
+    "pop_estimada_por_esf",
+    "esf_sem_regiao_no_municipio",
+]
+
+obrigatorios = [*campos_esf, "competencia_cnes", "situacao_esf"]
+faltantes = set(obrigatorios) - set(indicadores.columns)
+
+if faltantes:
+    raise ValueError(f"eSF: colunas ausentes: {sorted(faltantes)}")
+
+numeros_esf = indicadores[campos_esf].apply(
+    pd.to_numeric, errors="raise"
+)
+
+if (
+    not np.isfinite(numeros_esf.to_numpy(dtype=float)).all()
+    or numeros_esf.lt(0).any().any()
+):
+    raise ValueError("eSF: valores ausentes, não finitos ou negativos.")
+
+indicadores[campos_esf] = numeros_esf
+
+for campo in [
+    "total_esf",
+    "estabelecimentos_com_esf",
+    "esf_sem_regiao_no_municipio",
+]:
+    if not indicadores[campo].eq(np.floor(indicadores[campo])).all():
+        raise ValueError(f"eSF: contagem não inteira em {campo}.")
+
+if (
+    indicadores["total_esf"].sum() != 383
+    or indicadores["estabelecimentos_com_esf"].sum() != 116
+    or not indicadores["esf_sem_regiao_no_municipio"].eq(9).all()
+):
+    raise ValueError("eSF: totais diferentes dos resultados validados.")
+
+if (
+    not indicadores["competencia_cnes"].eq("202610").all()
+    or not indicadores["situacao_esf"].eq(
+        "preliminar_com_9_equipes_sem_regiao"
+    ).all()
+):
+    raise ValueError("eSF: competência ou situação inesperada.")
+
+if (
+    not indicadores["pop_estimada"].gt(0).all()
+    or not indicadores["total_esf"].gt(0).all()
+):
+    raise ValueError("eSF: denominador nulo ou negativo.")
+
+for campo, esperado in [
+    (
+        "esf_por_10_mil",
+        indicadores["total_esf"] / indicadores["pop_estimada"] * 10_000,
+    ),
+    (
+        "pop_estimada_por_esf",
+        indicadores["pop_estimada"] / indicadores["total_esf"],
+    ),
+]:
+    if not np.allclose(indicadores[campo], esperado, rtol=1e-8, atol=1e-8):
+        raise ValueError(f"eSF: razão inconsistente em {campo}.")
+
+print("eSF validadas: 383 regionalizadas, 116 estabelecimentos, 9 pendentes.")
 
 
 unidades_com_pb = gpd.sjoin(
@@ -464,7 +538,90 @@ conteudo = {
     },
     "regioes": regioes,
 }
+# Acrescenta as equipes sem misturá-las às contagens de UBS/USF.
+for registro in indicadores.to_dict(orient="records"):
+    codigo = registro["COD_PBR"]
 
+    conteudo["regioes"][codigo]["esf"] = {
+        "total_esf": int(registro["total_esf"]),
+        "estabelecimentos_com_esf": int(
+            registro["estabelecimentos_com_esf"]
+        ),
+        "esf_por_10_mil": float(registro["esf_por_10_mil"]),
+        "pop_estimada_por_esf": float(
+            registro["pop_estimada_por_esf"]
+        ),
+    }
+
+pop_municipal = float(indicadores["pop_estimada"].sum())
+pop_ate_1km = float(
+    indicadores[["pop_ate_500m", "pop_500m_a_1km"]]
+    .sum().sum()
+)
+pop_ate_1333m = float(
+    indicadores[
+        ["pop_ate_500m", "pop_500m_a_1km", "pop_1km_a_1333m"]
+    ].sum().sum()
+)
+pop_sem_rota = float(indicadores["pop_sem_rota"].sum())
+
+# Informação municipal repetida no CSV: não somar entre regiões.
+esf_pendentes = int(
+    indicadores["esf_sem_regiao_no_municipio"].iloc[0]
+)
+esf_regionalizadas = int(indicadores["total_esf"].sum())
+esf_municipais = esf_regionalizadas + esf_pendentes
+
+conteudo["municipio"] = {
+    "nome": "Salvador",
+    "pop_estimada": pop_municipal,
+    "qtd_bairros": int(len(bairros)),
+    "qtd_prefeituras_bairro": int(len(prefeituras)),
+    "qtd_ubs": int(indicadores["UBS"].sum()),
+    "qtd_usf": int(indicadores["USF"].sum()),
+    "total_unidades": int(indicadores["total_ubs_usf"].sum()),
+    "unidades_por_10_mil": (
+        float(indicadores["total_ubs_usf"].sum())
+        / pop_municipal * 10_000
+    ),
+    "pct_ate_1km": pop_ate_1km / pop_municipal * 100,
+    "pct_ate_1333m": pop_ate_1333m / pop_municipal * 100,
+    "pop_sem_rota": pop_sem_rota,
+    "pct_sem_rota": pop_sem_rota / pop_municipal * 100,
+    "esf": {
+        "total_esf": esf_municipais,
+        "regionalizadas": esf_regionalizadas,
+        "sem_regiao": esf_pendentes,
+        "esf_por_10_mil": esf_municipais / pop_municipal * 10_000,
+        "pop_estimada_por_esf": pop_municipal / esf_municipais,
+    },
+}
+
+conteudo["versao_contrato"] = 2
+
+conteudo["metadados"].update({
+    "competencia_cnes": "202610",
+    "aviso_populacao": (
+        "População estimada no recorte das Prefeituras-Bairro, "
+        "distribuída proporcionalmente à área a partir do Censo 2022."
+    ),
+    "aviso_esf": (
+        "Equipes de Saúde da Família do CNES 202610, ativadas até "
+        "31/10/2026 e sem desativação até essa data. A situação "
+        "cadastral não comprova funcionamento efetivo ou equipe completa."
+    ),
+    "aviso_esf_pendencias": (
+        "Total municipal: 392 equipes candidatas, sendo 383 regionalizadas "
+        "e nove com localização pendente em três estabelecimentos. "
+        "Os indicadores regionais excluem essas nove equipes."
+    ),
+    "aviso_esf_razoes": (
+        "Razões calculadas com população estimada derivada do Censo 2022 "
+        "e equipes cadastradas em outubro de 2026. População por equipe "
+        "não representa pessoas cadastradas ou atendidas. No município, "
+        "o denominador é a população do recorte analisado."
+    ),
+})
 arquivo_indicadores = pasta_saida / "indicadores.json"
 arquivo_indicadores.write_text(
     json.dumps(conteudo, ensure_ascii=False, allow_nan=False, indent=2),
@@ -472,6 +629,28 @@ arquivo_indicadores.write_text(
 )
 
 exportado = json.loads(arquivo_indicadores.read_text(encoding="utf-8"))
+
+if exportado["municipio"] != conteudo["municipio"]:
+    raise ValueError("Resumo municipal alterado na exportação.")
+
+for codigo, registro in conteudo["regioes"].items():
+    if exportado["regioes"][codigo]["esf"] != registro["esf"]:
+        raise ValueError(f"eSF alteradas na exportação: {codigo}")
+
+municipio = exportado["municipio"]
+print(
+    f"\nResumo municipal: {municipio['pop_estimada']:,.2f} pessoas; "
+    f"{municipio['pct_ate_1333m']:.2f}% até ≈ 1,33 km."
+)
+print(
+    "eSF no JSON:",
+    municipio["esf"]["total_esf"],
+    "municipais;",
+    municipio["esf"]["regionalizadas"],
+    "regionalizadas;",
+    municipio["esf"]["sem_regiao"],
+    "pendentes.",
+)
 regioes_exportadas = exportado["regioes"]
 
 if set(regioes_exportadas) != set(pref_mapa["cod_pbr"]):
