@@ -3,34 +3,269 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UBS e USF em Salvador</title>
 
-  <link rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="mapa.css">
+  <title>Proximidade a UBS e USF em Salvador</title>
 
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <meta
+    name="description"
+    content="Explore a proximidade espacial estimada da população de Salvador às UBS e USF, com indicadores por Prefeitura-Bairro e dados cadastrais de equipes de Saúde da Família."
+  >
+  <meta name="theme-color" content="#008B8B">
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+  <link rel="stylesheet" href="mapa.css?v=3">
+
+  <script
+    defer
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
   <script defer src="app.js"></script>
 </head>
 
 <body>
   <header>
-    <h1>UBS e USF em Salvador</h1>
-    <p id="status" role="status">Carregando as Prefeituras-Bairro…</p>
-    <button id="ver-tudo" type="button" disabled>
-      Ver Salvador inteiro
-    </button>
+    <h1>Proximidade a UBS e USF em Salvador</h1>
+
+    <p>
+      Uma análise da distância estimada da população até a
+      Unidade Básica de Saúde ou Unidade de Saúde da Família
+      mais próxima, pela rede de pedestres.
+    </p>
   </header>
 
-  <div class="conteudo-mapa">
-    <aside id="painel-regiao" aria-live="polite">
-      <h2>Região selecionada</h2>
-      <p>Clique em uma Prefeitura-Bairro para consultar os indicadores.</p>
-    </aside>
+  <main id="conteudo-principal">
 
-    <main id="mapa"
-          aria-label="Mapa das Prefeituras-Bairro de Salvador">
-    </main>
-  </div>
+    <!-- 1. Resumo e indicadores municipais -->
+    <section
+      class="resumo-projeto"
+      aria-labelledby="titulo-resumo"
+    >
+      <div class="cabecalho-resumo">
+        <span class="etiqueta-projeto">
+          Future Tech Leaders · Projeto final
+        </span>
+
+        <h2 id="titulo-resumo">
+          Um panorama da proximidade à Atenção Básica
+        </h2>
+
+        <p>
+          Os indicadores abaixo representam o recorte municipal analisado.
+          A proximidade espacial não garante atendimento e não representa
+          uma medida completa de acessibilidade à saúde.
+        </p>
+      </div>
+
+      <div
+        id="indicadores-destaque"
+        class="indicadores-destaque"
+        aria-live="polite"
+        aria-label="Indicadores municipais de Salvador"
+      >
+        <p>
+          Os indicadores municipais serão apresentados aqui
+          após o carregamento dos dados.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Mapa interativo e painel -->
+    <section
+      class="secao-mapa"
+      aria-labelledby="titulo-mapa"
+    >
+      <div class="resumo-projeto">
+        <div class="cabecalho-resumo">
+          <span class="etiqueta-projeto">
+            Explore o território
+          </span>
+
+          <h2 id="titulo-mapa">Mapa interativo</h2>
+
+          <p>
+            Clique em uma Prefeitura-Bairro para consultar seus
+            indicadores. Use os filtros para exibir UBS, USF,
+            limites dos bairros e sedes das Prefeituras-Bairro.
+          </p>
+
+          <p id="status" role="status">
+            Carregando as Prefeituras-Bairro…
+          </p>
+
+          <button id="ver-tudo" type="button" disabled>
+            Ver Salvador inteiro
+          </button>
+        </div>
+      </div>
+
+      <div class="conteudo-mapa">
+        <aside
+          id="painel-regiao"
+          aria-live="polite"
+          aria-label="Indicadores municipais ou da região selecionada"
+        >
+          <h2>Indicadores de Salvador</h2>
+
+          <p>
+            Aguarde o carregamento dos dados. Depois, selecione
+            uma região para consultar seus indicadores.
+          </p>
+        </aside>
+
+        <div
+          id="mapa"
+          role="region"
+          aria-label="Mapa interativo das Prefeituras-Bairro de Salvador"
+          aria-describedby="instrucao-mapa"
+        ></div>
+      </div>
+
+      <p id="instrucao-mapa" class="resumo-projeto">
+        As cores resumem o percentual da população estimada a até
+        aproximadamente 1,33 km de uma UBS ou USF pelo percurso
+        modelado. Quanto mais escuro, maior esse percentual.
+        Os limites das faixas de cor não são metas oficiais de saúde.
+      </p>
+    </section>
+
+    <!-- 3. Gráficos abaixo do mapa -->
+    <section
+      class="resumo-projeto secao-resultados"
+      aria-labelledby="titulo-resultados"
+    >
+      <div class="cabecalho-resumo">
+        <span class="etiqueta-projeto">
+          Resultados regionais
+        </span>
+
+        <h2 id="titulo-resultados">
+          Distâncias e oferta cadastral nas 10 Regiões
+        </h2>
+
+        <p>
+          Os gráficos complementam o mapa com duas perspectivas:
+          proximidade aos estabelecimentos e quantidade proporcional
+          de equipes cadastradas.
+        </p>
+      </div>
+
+      <figure class="cartao-grafico">
+        <figcaption>
+          <h3>Como as distâncias variam entre as regiões?</h3>
+
+          <p>
+            A mediana indica a distância até a qual se encontra pelo
+            menos metade da população estimada com rota. O P90 faz
+            essa leitura para 90% dessa população. Ambos os indicadores
+            são ponderados pela população.
+          </p>
+        </figcaption>
+
+        <a
+          href="graficos/distancia_ubs_usf_por_prefeitura_bairro.png"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir o gráfico de mediana e P90 em tamanho original, em nova aba"
+        >
+          <img
+            src="graficos/distancia_ubs_usf_por_prefeitura_bairro.png"
+            alt="Comparação da mediana e do P90 das distâncias por Prefeitura-Bairro. Barra/Pituba apresenta a maior mediana e Itapuã/Ipitanga, o maior P90."
+            loading="lazy"
+            decoding="async"
+          >
+        </a>
+
+        <p class="nota-grafico">
+          A população sem rota no modelo não entra no cálculo desses
+          percentis. Clique na imagem para ampliá-la.
+        </p>
+      </figure>
+
+      <figure class="cartao-grafico">
+        <figcaption>
+          <h3>
+            Mais equipes por habitante acompanham maior proximidade?
+          </h3>
+
+          <p>
+            Cada ponto representa uma Prefeitura-Bairro. O eixo
+            horizontal mostra as eSF por 10 mil habitantes; o vertical,
+            o percentual da população estimada a até aproximadamente
+            1,33 km de uma UBS ou USF. A área dos pontos é proporcional
+            à população regional.
+          </p>
+        </figcaption>
+
+        <a
+          href="graficos/esf_e_proximidade_por_prefeitura_bairro.png"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir o gráfico de equipes e proximidade em tamanho original, em nova aba"
+        >
+          <img
+            src="graficos/esf_e_proximidade_por_prefeitura_bairro.png"
+            alt="Dispersão entre eSF por 10 mil habitantes e percentual de proximidade nas dez Prefeituras-Bairro. Correlação de Spearman de 0,08."
+            loading="lazy"
+            decoding="async"
+          >
+        </a>
+
+        <p class="nota-grafico">
+          Spearman de 0,08: associação monotônica muito fraca nesta
+          comparação exploratória de dez regiões, sem interpretação
+          causal ou individual. A correlação não é ponderada
+          pela população.
+        </p>
+
+        <p class="nota-grafico">
+          Foram regionalizadas 383 eSF; nove permanecem com localização
+          pendente. A comparação reúne população derivada do Censo 2022,
+          equipes do CNES 10/2026 e distâncias calculadas com a camada
+          municipal anterior. Proximidade não garante atendimento.
+        </p>
+      </figure>
+    </section>
+
+  </main>
+
+  <!-- 4. Fontes e informações do projeto -->
+  <footer class="rodape-projeto">
+    <div class="resumo-projeto">
+      <p>
+        <strong>
+          Proximidade espacial à Atenção Básica em Salvador
+        </strong>
+        <br>
+        Emanuel Brito da Silva · Future Tech Leaders · 2026
+      </p>
+
+      <p>
+        Fontes: Salvador Dados, IBGE — Censo 2022,
+        OpenStreetMap e CNES — competência outubro de 2026.
+      </p>
+
+      <p>
+        As unidades utilizadas no cálculo de distância pertencem
+        à camada municipal com metadados de 2021. O complemento
+        cadastral de equipes do CNES não substituiu essa camada
+        nem alterou os percursos calculados.
+      </p>
+
+      <a href="https://github.com/Emanuelbrit96/ftl-projeto-final">
+        Consultar código, método e limitações no GitHub
+      </a>
+    </div>
+  </footer>
+
+  <noscript>
+    <p>
+      Ative o JavaScript para utilizar o mapa e carregar os
+      indicadores interativos. Os resultados também estão
+      disponíveis no repositório do projeto.
+    </p>
+  </noscript>
 </body>
 </html>

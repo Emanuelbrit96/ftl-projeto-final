@@ -20,92 +20,256 @@ async function iniciarMapa() {
     const indicadores = await respostaIndicadores.json();
     const painelRegiao = document.querySelector("#painel-regiao");
 
-    function mostrarRegiao(feature) {
-      const registro = indicadores.regioes[feature.properties.cod_pbr];
-      if (!registro) {
-        throw new Error(
-          `Região sem indicadores: ${feature.properties.cod_pbr}`
-        );
-      }
+const inteiro = new Intl.NumberFormat("pt-BR", {
+  maximumFractionDigits: 0
+});
 
-      const inteiro = new Intl.NumberFormat("pt-BR", {
-        maximumFractionDigits: 0
-      });
-      const decimal = new Intl.NumberFormat("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      const moeda = new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-      });
+const decimal = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
 
-      const titulo = document.createElement("h2");
-      titulo.textContent = feature.properties.nome;
+const moeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL"
+});
 
-      const lista = document.createElement("dl");
-      const campos = [
-        ["População estimada", inteiro.format(registro.pop_estimada)],
-        ["Bairros", inteiro.format(registro.qtd_bairros)],
-        ["UBS", inteiro.format(registro.qtd_ubs)],
-        ["USF", inteiro.format(registro.qtd_usf)],
-        ["Total de unidades", inteiro.format(registro.total_unidades)],
-        [
-          "Unidades por 10 mil habitantes",
-          decimal.format(registro.unidades_por_10_mil)
-        ],
-        ["Distância mediana", `${inteiro.format(registro.mediana_m)} m`],
-        ["P90 da distância", `${inteiro.format(registro.p90_m)} m`],
-        [
-          "População a até 1 km",
-          `${decimal.format(registro.pct_ate_1km)}%`
-        ],
-        [
-          "População a até ≈ 1,33 km",
-          `${decimal.format(registro.pct_ate_1333m)}%`
-        ],
-        [
-          "Sem rota no modelo",
-          `${inteiro.format(registro.pop_sem_rota)} pessoas estimadas ` +
-          `(${decimal.format(registro.pct_sem_rota)}%)`
-        ],
-        [
-          "Rendimento setorial ponderado — indicador aproximado",
-          moeda.format(registro.rendimento_setorial_ponderado_rs)
-        ]
-      ];
+// As caixas do topo resumem Salvador e não mudam com a seleção regional.
+function preencherDestaquesMunicipais() {
+  const recipiente = document.querySelector("#indicadores-destaque");
+  if (!recipiente) return;
 
-      for (const [rotulo, valor] of campos) {
-        const termo = document.createElement("dt");
-        termo.textContent = rotulo;
+  const municipio = indicadores.municipio;
+  if (!municipio?.esf) {
+    throw new Error("Resumo municipal ausente. Atualize indicadores.json pelo Python.");
+  }
 
-        const descricao = document.createElement("dd");
-        descricao.textContent = valor;
-
-        lista.append(termo, descricao);
-      }
-
-      const notas = document.createElement("details");
-      const resumo = document.createElement("summary");
-      resumo.textContent = "Como interpretar estes indicadores";
-      notas.append(resumo);
-
-      const explicacoes = [
-        "O P90 é a distância até a qual se encontra pelo menos 90% da população estimada com rota.",
-        indicadores.metadados.aviso_percentis,
-        indicadores.metadados.aviso_distancias,
-        indicadores.metadados.aviso_unidades,
-        indicadores.metadados.aviso_rendimento
-      ];
-
-      for (const texto of explicacoes) {
-        const paragrafo = document.createElement("p");
-        paragrafo.textContent = texto;
-        notas.append(paragrafo);
-      }
-
-      painelRegiao.replaceChildren(titulo, lista, notas);
+  const destaques = [
+    {
+      valor: inteiro.format(municipio.pop_estimada),
+      titulo: "Pessoas estimadas no recorte",
+      nota: "População distribuída a partir do Censo 2022."
+    },
+    {
+      valor: `${decimal.format(municipio.pct_ate_1333m)}%`,
+      titulo: "A até aproximadamente 1,33 km",
+      nota: "Da UBS ou USF mais próxima, pelo percurso modelado."
+    },
+    {
+      valor: inteiro.format(municipio.total_unidades),
+      titulo: "UBS e USF na análise de distância",
+      nota: `${inteiro.format(municipio.qtd_ubs)} UBS e ` +
+        `${inteiro.format(municipio.qtd_usf)} USF. Metadados de 2021.`
+    },
+    {
+      valor: inteiro.format(municipio.esf.total_esf),
+      titulo: "eSF candidatas no cadastro",
+      nota: `CNES 10/2026: ${inteiro.format(municipio.esf.regionalizadas)} ` +
+        `regionalizadas e ${inteiro.format(municipio.esf.sem_regiao)} pendentes.`
     }
+  ];
+
+  const caixas = destaques.map(item => {
+    const caixa = document.createElement("article");
+    caixa.className = "caixa-indicador";
+
+    const valor = document.createElement("strong");
+    valor.className = "valor-indicador";
+    valor.textContent = item.valor;
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = item.titulo;
+
+    const nota = document.createElement("p");
+    nota.textContent = item.nota;
+
+    caixa.append(valor, titulo, nota);
+    return caixa;
+  });
+
+  recipiente.replaceChildren(...caixas);
+}
+
+preencherDestaquesMunicipais();
+
+function criarSecao(titulo, campos) {
+  const secao = document.createElement("section");
+  secao.className = "secao-indicadores";
+
+  const cabecalho = document.createElement("h3");
+  cabecalho.textContent = titulo;
+
+  const lista = document.createElement("dl");
+
+  for (const [rotulo, valor] of campos) {
+    const termo = document.createElement("dt");
+    termo.textContent = rotulo;
+
+    const descricao = document.createElement("dd");
+    descricao.textContent = valor;
+
+    lista.append(termo, descricao);
+  }
+
+  secao.append(cabecalho, lista);
+  return secao;
+}
+
+function mostrarPainel(registro, nome, municipal = false) {
+  const titulo = document.createElement("h2");
+  titulo.textContent = nome;
+
+  const territorio = [
+    ["População estimada", inteiro.format(registro.pop_estimada)],
+    ["Bairros", inteiro.format(registro.qtd_bairros)]
+  ];
+
+  if (municipal) {
+    territorio.push([
+      "Prefeituras-Bairro",
+      inteiro.format(registro.qtd_prefeituras_bairro)
+    ]);
+  }
+
+  const unidades = [
+    ["UBS", inteiro.format(registro.qtd_ubs)],
+    ["USF", inteiro.format(registro.qtd_usf)],
+    ["Total de unidades", inteiro.format(registro.total_unidades)],
+    [
+      "Unidades por 10 mil habitantes",
+      decimal.format(registro.unidades_por_10_mil)
+    ]
+  ];
+
+  const proximidade = [
+    ["População a até 1 km", `${decimal.format(registro.pct_ate_1km)}%`],
+    [
+      "População a até ≈ 1,33 km",
+      `${decimal.format(registro.pct_ate_1333m)}%`
+    ],
+    [
+      "Sem rota no modelo",
+      `${inteiro.format(registro.pop_sem_rota)} pessoas estimadas ` +
+      `(${decimal.format(registro.pct_sem_rota)}%)`
+    ]
+  ];
+
+  if (!municipal) {
+    proximidade.unshift(
+      ["Distância mediana", `${inteiro.format(registro.mediana_m)} m`],
+      ["P90 da distância", `${inteiro.format(registro.p90_m)} m`]
+    );
+  }
+
+  const equipes = [
+    [
+      municipal ? "eSF candidatas no município" : "eSF regionalizadas",
+      inteiro.format(registro.esf.total_esf)
+    ],
+    [
+      "eSF por 10 mil habitantes",
+      decimal.format(registro.esf.esf_por_10_mil)
+    ],
+    [
+      "População estimada por eSF",
+      inteiro.format(registro.esf.pop_estimada_por_esf)
+    ]
+  ];
+
+  if (municipal) {
+    equipes.push(
+      ["eSF regionalizadas", inteiro.format(registro.esf.regionalizadas)],
+      ["eSF sem região", inteiro.format(registro.esf.sem_regiao)]
+    );
+  } else {
+    equipes.push([
+      "Estabelecimentos com eSF",
+      inteiro.format(registro.esf.estabelecimentos_com_esf)
+    ]);
+  }
+
+  const secaoEquipes = criarSecao(
+    "Equipes de Saúde da Família — CNES 10/2026",
+    equipes
+  );
+
+  const avisoEquipes = document.createElement("p");
+  avisoEquipes.className = "aviso-indicador";
+  avisoEquipes.textContent =
+    "Cadastro não comprova atendimento efetivo. " +
+    "Nove equipes permanecem sem região e não entram nos totais regionais.";
+  secaoEquipes.append(avisoEquipes);
+
+  const elementos = [
+    titulo,
+    criarSecao("Território e população", territorio),
+    criarSecao("Unidades na camada municipal — metadados de 2021", unidades),
+    criarSecao("Proximidade espacial estimada", proximidade),
+    secaoEquipes
+  ];
+
+  if (!municipal) {
+    elementos.push(criarSecao("Rendimento exploratório", [
+      [
+        "Rendimento setorial ponderado — aproximado",
+        moeda.format(registro.rendimento_setorial_ponderado_rs)
+      ]
+    ]));
+  }
+
+  const notas = document.createElement("details");
+  const resumo = document.createElement("summary");
+  resumo.textContent = "Como interpretar estes indicadores";
+  notas.append(resumo);
+
+  const explicacoes = [
+    indicadores.metadados.aviso_populacao,
+    indicadores.metadados.aviso_distancias,
+    indicadores.metadados.aviso_unidades,
+    indicadores.metadados.aviso_esf,
+    indicadores.metadados.aviso_esf_pendencias,
+    indicadores.metadados.aviso_esf_razoes
+  ];
+
+  if (!municipal) {
+    explicacoes.push(
+      "O P90 é a distância até a qual se encontra pelo menos " +
+      "90% da população estimada com rota.",
+      indicadores.metadados.aviso_percentis,
+      indicadores.metadados.aviso_rendimento
+    );
+  }
+
+  for (const texto of explicacoes) {
+    const paragrafo = document.createElement("p");
+    paragrafo.textContent = texto;
+    notas.append(paragrafo);
+  }
+
+  elementos.push(notas);
+  painelRegiao.replaceChildren(...elementos);
+  painelRegiao.scrollTop = 0;
+}
+
+function mostrarRegiao(feature) {
+  const registro = indicadores.regioes[feature.properties.cod_pbr];
+
+  if (!registro) {
+    throw new Error(
+      `Região sem indicadores: ${feature.properties.cod_pbr}`
+    );
+  }
+
+  mostrarPainel(registro, feature.properties.nome);
+}
+
+function mostrarMunicipio() {
+  mostrarPainel(
+    indicadores.municipio,
+    "Salvador — recorte analisado",
+    true
+  );
+}
 
    const mapa = L.map("mapa", { maxZoom: 19 });
 
@@ -124,26 +288,37 @@ async function iniciarMapa() {
       "Limites: Salvador Dados / FMLF"
     );
 
-    const coresRegioes = {
-        I: "#66c2a5",
-        II: "#8da0cb",
-        III: "#fc8d62",
-        IV: "#e5c494",
-        V: "#a6d854",
-        VI: "#e78ac3",
-        VII: "#ffd92f",
-        VIII: "#80b1d3",
-        IX: "#b3a2ce",
-        X: "#b3b3b3"
-    };
+
+    const faixasProximidade = [
+      { limite: 70, cor: "#eff3ff", rotulo: "Abaixo de 70%" },
+      { limite: 80, cor: "#bdd7e7", rotulo: "De 70% até < 80%" },
+      { limite: 90, cor: "#6baed6", rotulo: "De 80% até < 90%" },
+      { limite: Infinity, cor: "#2171b5", rotulo: "De 90% a 100%" }
+    ];
+
+    function corProximidade(percentual) {
+      if (
+        !Number.isFinite(percentual) ||
+        percentual < 0 ||
+        percentual > 100
+      ) {
+        return "#cccccc";
+      }
+
+      return faixasProximidade.find(
+        faixa => percentual < faixa.limite
+      ).cor;
+    }
 
     function estiloPadrao(feature) {
-        return {
-            color: "#3f3737",
-            weight: 1.5,
-            fillColor: coresRegioes[feature.properties.cod_pbr] ?? "#cccccc",
-            fillOpacity: 0.65
-        };
+      const registro = indicadores.regioes[feature.properties.cod_pbr];
+
+      return {
+        color: "#465460",
+        weight: 1.5,
+        fillColor: corProximidade(registro?.pct_ate_1333m),
+        fillOpacity: 0.8
+      };
     }
 
     const regioes = L.geoJSON(dados, {
@@ -157,11 +332,12 @@ async function iniciarMapa() {
             nome.textContent = nomeCurto || feature.properties.nome;
 
             camada.bindTooltip(nome, {
-            permanent: true,
-            direction: "center",
-            className: "rotulo-regiao",
-            pane: "rotulos",
-            interactive: false
+              permanent: false,
+              sticky: true,
+              direction: "top",
+              offset: [0, -10],
+              pane: "rotulos",
+              interactive: false
         });
 
         camada.on("click", () => {
@@ -169,9 +345,7 @@ async function iniciarMapa() {
 
           camada.setStyle({
             color: "#9b4817",
-            weight: 3,
-            fillColor: "#f5ba76",
-            fillOpacity: 0.7
+            weight: 3
           });
 
           camada.bringToFront();
@@ -185,25 +359,63 @@ async function iniciarMapa() {
       }
     }).addTo(mapa);
 
+    const legendaProximidade = L.control({
+      position: "bottomright"
+    });
+
+    legendaProximidade.onAdd = function () {
+      const caixa = L.DomUtil.create("div", "legenda-proximidade");
+
+      const titulo = document.createElement("strong");
+      titulo.textContent = "Moradores estimados próximos de UBS/USF (%)";
+     
+      caixa.append(titulo);
+
+      for (const faixa of faixasProximidade) {
+        const linha = document.createElement("div");
+        linha.className = "item-legenda";
+
+        const amostra = document.createElement("span");
+        amostra.className = "amostra-proximidade";
+        amostra.style.backgroundColor = faixa.cor;
+
+        const texto = document.createElement("span");
+        texto.textContent = faixa.rotulo;
+
+        linha.append(amostra, texto);
+        caixa.append(linha);
+      }
+
+      const aviso = document.createElement("p");
+
+      aviso.textContent =
+        "Até aproximadamente 1,33 km pela rede de pedestres. " +
+        "Quanto mais escuro, maior o percentual. " +
+        "Proximidade não garante atendimento.";
+
+      caixa.append(aviso);
+
+      L.DomEvent.disableClickPropagation(caixa);
+      L.DomEvent.disableScrollPropagation(caixa);
+
+      return caixa;
+    };
+
+    legendaProximidade.addTo(mapa);
+
+
     function verTudo() {
-      regioes.resetStyle();
-      mapa.closePopup();
-      mapa.fitBounds(regioes.getBounds(), {
-        padding: [24, 24]
-      });
+    regioes.resetStyle();
+    mapa.closePopup();
+    mapa.fitBounds(regioes.getBounds(), {
+    padding: [24, 24]
+    });
 
-      statusMapa.textContent =
-        "Selecione uma das dez Prefeituras-Bairro.";
+  statusMapa.textContent =
+    "Visão municipal. Clique em uma Prefeitura-Bairro para detalhar.";
 
-      const titulo = document.createElement("h2");
-      titulo.textContent = "Região selecionada";
-
-      const instrucao = document.createElement("p");
-      instrucao.textContent =
-        "Clique em uma Prefeitura-Bairro para consultar os indicadores.";
-
-      painelRegiao.replaceChildren(titulo, instrucao);
-    }
+  mostrarMunicipio();
+}
 
     botaoVerTudo.addEventListener("click", verTudo);
     botaoVerTudo.disabled = false;
@@ -225,8 +437,8 @@ async function iniciarMapa() {
     );
 
     const gruposUnidades = {
-      UBS: L.layerGroup().addTo(mapa),
-      USF: L.layerGroup().addTo(mapa)
+      UBS: L.layerGroup(),
+      USF: L.layerGroup()
     };
 
     const coresUnidades = {
