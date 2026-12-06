@@ -55,10 +55,105 @@ def validar_camada(dados, nome, quantidade, identificador, colunas):
     print(f"{nome}: {len(dados)} registros validados.")
 
 
+def preparar_localizacoes_em_revisao(prefeituras):
+    pasta = RAIZ / "resultados/tabelas/revisao_unidades_cnes_202610"
+    correcoes = pasta / "correcoes_manuais_localizacao.csv"
+    candidatas = pasta / "revisao_162_com_coordenadas.csv"
+    bases = []
+    for caminho, quantidade, campos in [
+        (correcoes, 12, {
+            "CO_CNES", "NO_FANTASIA", "COD_PBR", "latitude_revisada",
+            "longitude_revisada", "fonte_revisao", "status_revisao",
+        }),
+        (candidatas, 162, {"CO_CNES", "NO_FANTASIA", "rotulo_nome"}),
+    ]:
+        tabela = pd.read_csv(caminho, sep=";", encoding="utf-8-sig", dtype="string")
+        faltantes = campos - set(tabela.columns)
+        if faltantes:
+            raise ValueError(f"{caminho.name}: colunas ausentes: {sorted(faltantes)}")
+        if len(tabela) != quantidade:
+            raise ValueError(
+                f"{caminho.name}: esperados {quantidade} registros, encontrados {len(tabela)}."
+            )
+        codigos = tabela["CO_CNES"]
+        if not codigos.str.fullmatch("[0-9]{7}", na=False).all() or not codigos.is_unique:
+            raise ValueError(f"{caminho.name}: códigos CNES inválidos ou duplicados.")
+        bases.append(tabela)
+
+    propostas, cadastro = bases
+    cadastro = cadastro.set_index("CO_CNES")
+    sem_cadastro = propostas.loc[~propostas["CO_CNES"].isin(cadastro.index), "CO_CNES"]
+    if not sem_cadastro.empty:
+        raise ValueError(f"{correcoes.name}: códigos ausentes nas candidatas: {sem_cadastro.tolist()}")
+
+    nomes = propostas["CO_CNES"].map(cadastro["NO_FANTASIA"])
+    tipos = propostas["CO_CNES"].map(cadastro["rotulo_nome"])
+    identidade_valida = (
+        nomes.str.strip().ne("")
+        & nomes.eq(propostas["NO_FANTASIA"])
+        & tipos.isin(["UBS", "USF"])
+    ).fillna(False)
+    if not identidade_valida.all():
+        raise ValueError(
+            f"{correcoes.name}: nome divergente ou tipo inválido nos códigos "
+            f"{propostas.loc[~identidade_valida, 'CO_CNES'].tolist()}."
+        )
+    if not (
+        propostas["fonte_revisao"].eq("Google Maps — conferência manual pelo usuário")
+        & propostas["status_revisao"].eq("coordenada_proposta_pelo_usuario")
+    ).fillna(False).all():
+        raise ValueError(f"{correcoes.name}: fonte ou status de revisão inesperado.")
+
+    latitude = pd.to_numeric(propostas["latitude_revisada"].str.replace(",", "."), errors="coerce")
+    longitude = pd.to_numeric(propostas["longitude_revisada"].str.replace(",", "."), errors="coerce")
+    coordenadas_validas = (latitude.between(-90, 90) & longitude.between(-180, 180)).fillna(False)
+    if not coordenadas_validas.all():
+        raise ValueError(
+            f"{correcoes.name}: coordenadas inválidas nos códigos "
+            f"{propostas.loc[~coordenadas_validas, 'CO_CNES'].tolist()}."
+        )
+
+    pontos = gpd.GeoDataFrame(
+        propostas.rename(columns={"COD_PBR": "regiao_registrada"}).assign(tipo_provisorio=tipos),
+        geometry=gpd.points_from_xy(longitude, latitude),
+        crs="EPSG:4326",
+    )
+    associadas = gpd.sjoin(
+        pontos.to_crs(prefeituras.crs),
+        prefeituras[["COD_PBR", "PREF_BAIRR", "geometry"]],
+        how="left",
+        predicate="intersects",
+    )
+    associacao_valida = (
+        ~associadas["CO_CNES"].duplicated(keep=False)
+        & associadas["COD_PBR"].notna()
+        & associadas["COD_PBR"].eq(associadas["regiao_registrada"])
+    ).fillna(False)
+    if not associacao_valida.all():
+        raise ValueError(
+            f"{correcoes.name}: associação territorial ausente, múltipla ou divergente "
+            f"nos códigos {associadas.loc[~associacao_valida, 'CO_CNES'].unique().tolist()}."
+        )
+
+    campos_exportados = {
+        "CO_CNES": "codigo_cnes",
+        "NO_FANTASIA": "nome",
+        "tipo_provisorio": "tipo_provisorio",
+        "PREF_BAIRR": "prefeitura_bairro",
+        "fonte_revisao": "fonte",
+        "status_revisao": "status",
+    }
+    # Mantém as coordenadas propostas no CRS original após a associação territorial.
+    return pontos.assign(PREF_BAIRR=associadas["PREF_BAIRR"])[
+        [*campos_exportados, "geometry"]
+    ].rename(columns=campos_exportados)
+
+
 validar_camada(
     prefeituras, "Prefeituras-Bairro", 10, "COD_PBR",
     ["COD_PBR", "PREF_BAIRR", "QTD_BAIRRO", "geometry"],
 )
+localizacoes_em_revisao = preparar_localizacoes_em_revisao(prefeituras)
 validar_camada(
     bairros, "Bairros", 171, "ID",
     ["ID", "NOME_BAIRRO", "geometry"],
@@ -748,3 +843,7 @@ print("\nSedes exportadas:", len(sedes_exportadas))
 print("CRS exportado:", sedes_exportadas.crs)
 print(f"Tamanho: {arquivo_sedes.stat().st_size / 1024:.1f} KiB")
 print("Campos:", sedes_exportadas.columns.tolist())
+
+arquivo_revisao = pasta_saida / "localizacoes_em_revisao.geojson"
+localizacoes_em_revisao.to_file(arquivo_revisao, driver="GeoJSON", index=False)
+print(f"Localizações propostas exportadas em EPSG:4326: {len(localizacoes_em_revisao)}.")

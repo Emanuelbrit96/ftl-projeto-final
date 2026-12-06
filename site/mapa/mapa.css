@@ -367,6 +367,21 @@ header > p {
 .simbolo-saude::before { width: 60%; height: 20%; }
 .simbolo-saude::after { width: 20%; height: 60%; }
 
+.simbolo-revisao {
+  display: block;
+  width: 70%;
+  height: 70%;
+  border: 2px solid #fff;
+  background: #a54b00;
+  box-shadow: 0 1px 3px #0008;
+  transform: rotate(45deg);
+}
+
+.marcador-revisao {
+  display: grid;
+  place-items: center;
+}
+
 .simbolo-sede {
   display: flex;
   align-items: center;
@@ -404,6 +419,7 @@ header > p {
 .item-legenda { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .item-legenda .simbolo-saude,
 .item-legenda .simbolo-sede { flex: 0 0 18px; width: 18px; height: 18px; }
+.item-legenda .simbolo-revisao { flex: 0 0 13px; width: 13px; height: 13px; margin: 0 3px; }
 .amostra-proximidade {
   display: inline-block;
   flex: 0 0 20px;

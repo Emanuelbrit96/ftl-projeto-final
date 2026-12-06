@@ -157,6 +157,7 @@ A página oferece um resumo de Salvador e um painel por Prefeitura-Bairro, com i
 - As cores mostram a parcela da população estimada a até aproximadamente 1,33 km da UBS ou USF mais próxima. Tons mais escuros indicam percentuais maiores.
 - Clique em uma região para destacá-la, ajustar o zoom e consultar seus indicadores. Use **Ver Salvador inteiro** para retornar ao panorama municipal.
 - Use os filtros para exibir as 45 UBS, as 97 USF, os limites dos 171 bairros e as dez sedes das Prefeituras-Bairro. Os pop-ups dos bairros mostram o nome e a região associada. Os das sedes exibem seus endereços.
+- Ative **Localizações em revisão — não usadas nos cálculos** para ver as 12 coordenadas propostas por conferência manual do usuário no Google Maps, identificadas por losangos laranja. A associação a uma Prefeitura-Bairro é uma verificação territorial. A posição exata e o funcionamento das unidades ainda exigem confirmação independente.
 - Abaixo do mapa, dois gráficos comparam a mediana e o P90 das distâncias e relacionam a oferta cadastral de eSF à proximidade. Clique nas imagens para abri-las em tamanho original.
 
 ### Executar o mapa localmente
@@ -180,6 +181,9 @@ O script de preparação valida as bases geográficas, associa bairros e unidade
 | Sedes das Prefeituras-Bairro | `dados/brutos/prefeitura/sedes_das_prefeituras_bairro_v1_p.gpkg` |
 | Unidades de saúde tratadas | `dados/processados/ubs_usf_salvador.gpkg` |
 | Indicadores de distância e eSF | `resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv` |
+| Propostas de coordenadas e cadastro revisado | `resultados/tabelas/revisao_unidades_cnes_202610/correcoes_manuais_localizacao.csv` e `revisao_162_com_coordenadas.csv` na mesma pasta |
+
+Os dois CSVs da revisão são arquivos locais gerados pelo notebook `13`. O script confere os 12 códigos CNES, as coordenadas e a associação de cada ponto a uma única Prefeitura-Bairro antes de exportar. A camada opcional é gravada separadamente em `site/mapa/dados/localizacoes_em_revisao.geojson`.
 
 Com essas entradas disponíveis, execute na raiz do projeto:
 
