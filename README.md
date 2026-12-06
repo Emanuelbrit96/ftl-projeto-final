@@ -16,7 +16,8 @@ Quantificar a distância estimada da população de Salvador até a UBS ou USF m
 
 Como análises complementares, o projeto também compara:
 
-- a quantidade de UBS e USF instaladas por 10 mil habitantes;
+- a quantidade de UBS e USF da camada municipal por 10 mil habitantes;
+- a oferta cadastral de Equipes de Saúde da Família (eSF) por Prefeitura-Bairro e sua relação com a proximidade às unidades;
 - a conversão das distâncias em tempo estimado de caminhada;
 - um indicador exploratório de rendimento por Prefeitura-Bairro.
 
@@ -55,10 +56,12 @@ O modelo não encontrou rota para **404 células**, que somaram cerca de **11,5 
 | [Salvador Dados](https://geo.salvador.ba.gov.br/portal/apps/sites/#/salvador-dados) | Limites dos 171 bairros, limites das dez Prefeituras-Bairro e camada geográfica das unidades de saúde. |
 | [IBGE — Censo Demográfico 2022](https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html) | Malha, população e variáveis de rendimento dos setores censitários. |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Rede de circulação de pedestres utilizada na modelagem dos percursos. |
+| Cadastro Nacional de Estabelecimentos de Saúde (CNES), competência outubro de 2026 | Indicadores de eSF por Prefeitura-Bairro e revisão cadastral de estabelecimentos. |
+| Balanço Soteropolitano 2025 (SEFAZ Salvador) | Referência para a revisão do cadastro municipal de unidades de Atenção Primária. |
 
-As fontes foram acessadas em **novembro de 2026**. A camada de unidades de saúde utilizada possui metadados de 2021, e o funcionamento atual das unidades não foi verificado.
+A camada municipal utilizada no cálculo das distâncias tem metadados de 2021. Os indicadores de equipes combinam o cadastro do CNES de outubro de 2026 com a população estimada a partir do Censo 2022.
 
-Os dados brutos não estão incluídos no repositório. Para reproduzir integralmente a análise, é necessário baixar as bases originais e organizá-las em `dados/brutos/`, seguindo os caminhos utilizados nos notebooks.
+Os dados brutos não estão incluídos no repositório. Para reproduzir integralmente a análise, é necessário baixar as bases originais e seguir os caminhos da seção **Como reproduzir a análise**.
 
 ## Metodologia
 
@@ -113,6 +116,18 @@ A inspeção verificou a coerência do cálculo e dos caminhos registrados no gr
 
 O indicador compara a quantidade de UBS e USF instaladas em cada Prefeitura-Bairro com sua população estimada. Ele responde a uma pergunta diferente da distância pela rede: uma região pode apresentar quantidade semelhante de unidades por habitante e, ainda assim, ter uma distribuição espacial menos favorável.
 
+### Equipes de Saúde da Família (eSF)
+
+O cadastro do CNES de outubro de 2026 registrou **392 equipes candidatas** do tipo 70, vinculadas a **119 estabelecimentos**, considerando a situação cadastral em 31 de outubro. As coordenadas permitiram associar **383 equipes em 116 estabelecimentos** a uma Prefeitura-Bairro. As **nove equipes em três estabelecimentos** com localização pendente ficam fora dos indicadores regionais.
+
+O mapa apresenta eSF por 10 mil habitantes e população estimada por eSF. São razões cadastrais que usam a população estimada do Censo 2022 como denominador. A comparação entre eSF por 10 mil habitantes e a parcela da população a até aproximadamente 1,33 km da unidade mais próxima apresentou **correlação de Spearman de 0,08**, uma associação muito fraca entre as dez regiões, sem ponderação populacional.
+
+### Revisão do cadastro de unidades
+
+O Balanço Soteropolitano 2025 informa **162 unidades de Atenção Primária**, sendo **46 UBS e 116 USF**. O notebook de revisão cruza os registros do CNES com a camada municipal, propõe correspondências, examina desativações cadastrais e prioriza a conferência de unidades sem correspondência ou com coordenadas que divergem em mais de 1 km. Os arquivos de trabalho são gerados em `resultados/tabelas/revisao_unidades_cnes_202610/`.
+
+A revisão está em andamento. As distâncias e os indicadores de proximidade apresentados no projeto têm como base as **142 unidades** da camada municipal com metadados de 2021.
+
 ### Rendimento
 
 Foi construído um indicador exploratório a partir do rendimento médio mensal dos responsáveis pelo domicílio com rendimento (`V06004`). Os valores setoriais foram ponderados pelo total de responsáveis pelo domicílio (`V06001`) e pela proporção da área de cada setor dentro da região.
@@ -128,49 +143,49 @@ A correlação de Spearman entre o indicador de rendimento e a proporção da po
 - [Indicadores consolidados por Prefeitura-Bairro](resultados/tabelas/indicadores_por_prefeitura_bairro_revisado.csv)
 - [Faixas de distância da população de Salvador](resultados/tabelas/faixas_distancia_salvador.csv)
 - [Gráfico de rendimento e cobertura em até 20 minutos](resultados/graficos/renda_e_cobertura_ubs_usf.png)
-
+- [Indicadores de eSF por Prefeitura-Bairro](resultados/tabelas/esf_por_prefeitura_bairro_cnes_202610.csv)
+- [Pendências de localização das eSF](resultados/tabelas/pendencias_localizacao_esf_cnes_202610.csv)
+- [Notas metodológicas do CNES](resultados/tabelas/notas_esf_cnes_202610.txt)
+- [Indicadores regionais consolidados de distância e eSF](resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv)
+- [Gráfico de eSF por 10 mil habitantes e proximidade](resultados/graficos/esf_e_proximidade_por_prefeitura_bairro.png)
 
 ## Mapa interativo
 🗺️ **[Explorar o mapa interativo de Salvador](https://emanuelbrit96.github.io/ftl-projeto-final/mapa/)**
 
-A página permite consultar os indicadores das dez Prefeituras-Bairro e localizar UBS, USF e sedes administrativas.
+A página oferece um resumo de Salvador e um painel por Prefeitura-Bairro, com indicadores de distância, população estimada, unidades da camada municipal e equipes do CNES.
 
-- seleção de região com destaque, zoom e painel de indicadores;
-- localização das 45 UBS e 97 USF, com símbolos diferentes e filtros;
-- limites opcionais dos 171 bairros, com nome e região associada;
-- localização e endereço das dez sedes das Prefeituras-Bairro;
-- legenda dos símbolos e avisos metodológicos.
-
-Os indicadores são regionais. A camada de bairros não apresenta
-estimativas calculadas por bairro.
-
-### Preparação dos dados
-
-O script Python lê as bases geográficas e o CSV regional revisado,
-valida os dados, associa bairros e unidades às regiões e exporta
-os arquivos consumidos pela página.
-
-Na raiz do projeto, execute:
-
-```bash
-uv sync
-uv run python src/preparar_dados_mapa.py
-```
-
-Os arquivos de entrada precisam estar nos caminhos definidos no script.
-Os dados brutos não estão incluídos no repositório.
+- As cores mostram a parcela da população estimada a até aproximadamente 1,33 km da UBS ou USF mais próxima. Tons mais escuros indicam percentuais maiores.
+- Clique em uma região para destacá-la, ajustar o zoom e consultar seus indicadores. Use **Ver Salvador inteiro** para retornar ao panorama municipal.
+- Use os filtros para exibir as 45 UBS, as 97 USF, os limites dos 171 bairros e as dez sedes das Prefeituras-Bairro. Os pop-ups dos bairros mostram o nome e a região associada. Os das sedes exibem seus endereços.
+- Abaixo do mapa, dois gráficos comparam a mediana e o P90 das distâncias e relacionam a oferta cadastral de eSF à proximidade. Clique nas imagens para abri-las em tamanho original.
 
 ### Executar o mapa localmente
 
-Com os arquivos exportados disponíveis em `site/mapa/dados/`, execute
-na raiz do projeto:
+Os GeoJSONs, o JSON de indicadores e os gráficos necessários para abrir a versão atual estão no repositório. Com o ambiente instalado via `uv sync`, execute na raiz do projeto:
 
 ```bash
 uv run python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Abra **http://localhost:8000/mapa/** no navegador.
-Para encerrar o servidor, pressione **Ctrl + C** no terminal.
+Abra **http://localhost:8000/mapa/** no navegador. Para encerrar o servidor, pressione **Ctrl + C**.
+
+### Atualizar os dados do mapa
+
+O script de preparação valida as bases geográficas, associa bairros e unidades às regiões e exporta os dados para `site/mapa/dados/`. Ele usa os seguintes arquivos:
+
+| Entrada | Caminho |
+|---|---|
+| Limites das Prefeituras-Bairro | `dados/brutos/bairros/prefeitura_bairro.gpkg` |
+| Limites dos bairros | `dados/brutos/bairros/lei_9778_2024_bairros_a.gpkg` |
+| Sedes das Prefeituras-Bairro | `dados/brutos/prefeitura/sedes_das_prefeituras_bairro_v1_p.gpkg` |
+| Unidades de saúde tratadas | `dados/processados/ubs_usf_salvador.gpkg` |
+| Indicadores de distância e eSF | `resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv` |
+
+Com essas entradas disponíveis, execute na raiz do projeto:
+
+```bash
+uv run python src/preparar_dados_mapa.py
+```
 
 ### Organização
 
@@ -181,6 +196,7 @@ Para encerrar o servidor, pressione **Ctrl + C** no terminal.
 | `site/mapa/mapa.css` | Aparência e layout responsivo. |
 | `site/mapa/app.js` | Carregamento dos arquivos e interações com Leaflet. |
 | `site/mapa/dados/` | GeoJSONs e JSON de indicadores exportados pelo Python. |
+| `site/mapa/graficos/` | Imagens exibidas na seção de resultados regionais. |
 
 A página não possui backend e não recalcula rotas durante a navegação.
 Os dados são carregados dos arquivos exportados; a biblioteca Leaflet
@@ -188,7 +204,7 @@ Os dados são carregados dos arquivos exportados; a biblioteca Leaflet
 
 ### Limitações específicas do mapa
 
-- As cores das Prefeituras-Bairro apenas identificam os territórios.
+- As faixas de cor são descritivas. Os indicadores de proximidade são agregados por Prefeitura-Bairro.
 - A associação dos bairros usa a maior área de sobreposição com cada
   Prefeitura-Bairro, preservando os polígonos originais.
 - A base de UBS e USF possui metadados de 2021; o funcionamento atual
@@ -210,7 +226,8 @@ Os dados são carregados dos arquivos exportados; a biblioteca Leaflet
 - NetworkX;
 - SciPy;
 - Jupyter Notebook;
-- Ubuntu no WSL 2.
+- Ubuntu no WSL 2;
+- Leaflet, HTML, CSS e JavaScript para o mapa interativo.
 
 ## Como reproduzir a análise
 
@@ -235,6 +252,8 @@ O comando cria ou atualiza o ambiente virtual `.venv` com as dependências regis
 
 Baixe as bases indicadas na seção **Dados utilizados** e organize os arquivos dentro de `dados/brutos/`, conforme os caminhos definidos nos notebooks. Essa pasta é ignorada pelo Git e, portanto, não é baixada com o repositório.
 
+Para as etapas do CNES, obtenha as tabelas CSV da competência `202610` e ajuste a variável `pasta_cnes` nos notebooks `12` e `13` para apontar para a pasta local da base.
+
 ### 4. Abrir os notebooks
 
 Abra o projeto no VS Code ou em outro ambiente compatível com Jupyter e selecione como kernel o Python da pasta `.venv`.
@@ -253,6 +272,8 @@ Abra o projeto no VS Code ou em outro ambiente compatível com Jupyter e selecio
 | 08 | [`08_grade_populacao_salvador.ipynb`](notebooks/08_grade_populacao_salvador.ipynb) | Gera a grade municipal, estima a população por célula e distribui a população entre as Prefeituras-Bairro. |
 | 09 | [`09_rede_caminhada_salvador.ipynb`](notebooks/09_rede_caminhada_salvador.ipynb) | Estima as distâncias pela rede municipal, valida uma amostra de rotas e gera tabelas e visualizações. |
 | 10 | [`10_renda_acessibilidade.ipynb`](notebooks/10_renda_acessibilidade.ipynb) | Calcula o indicador exploratório de rendimento e consolida os indicadores regionais. |
+| 12 | [`12_validacao_cnes_equipes.ipynb`](notebooks/12_validacao_cnes_equipes.ipynb) | Filtra e regionaliza as eSF do CNES, registra pendências e consolida os indicadores de equipes e distâncias. |
+| 13 | [`13_atualizacao_unidades_saude.ipynb`](notebooks/13_atualizacao_unidades_saude.ipynb) | Cruza a camada municipal com o CNES e documenta propostas de vínculo e revisão de coordenadas. |
 
 Na primeira execução completa, algumas etapas municipais precisam ser intercaladas devido às dependências entre os arquivos produzidos:
 
@@ -260,7 +281,8 @@ Na primeira execução completa, algumas etapas municipais precisam ser intercal
 2. execute o notebook `09` até salvar as distâncias por célula;
 3. retorne ao notebook `08` para gerar a tabela regional utilizada na etapa seguinte;
 4. execute o notebook `10` e salve o primeiro CSV consolidado;
-5. retorne ao notebook `09` para exportar o CSV regional revisado e gerar as figuras finais.
+5. retorne ao notebook `09` para exportar o CSV regional revisado e gerar as figuras de distância;
+6. execute o notebook `12` para gerar o CSV consolidado de distância e eSF e o gráfico comparativo. A revisão cadastral do notebook `13` é uma etapa à parte.
 
 ## Estrutura do projeto
 
@@ -274,7 +296,9 @@ ftl-projeto-final/
 │   ├── graficos/
 │   ├── mapas/
 │   └── tabelas/
-├── src/
+├── site/
+│   └── mapa/            # página, dados exportados e gráficos
+├── src/                 # preparação dos dados do mapa
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -289,6 +313,7 @@ ftl-projeto-final/
 - **Sem rota no modelo** significa que não foi encontrada uma conexão válida no grafo utilizado; não significa necessariamente inexistência de percurso no território real.
 - Os metadados da camada de unidades de saúde são de **2021**, e o funcionamento atual das unidades não foi confirmado.
 - A análise não considera relevo, declividade, segurança, qualidade das calçadas, restrições individuais de mobilidade ou outros modos de transporte.
+- A situação cadastral das eSF e a razão de população por equipe são indicadores de oferta nominal. O atendimento efetivo exigiria dados assistenciais.
 - O estudo não avalia disponibilidade de consultas, horários de funcionamento, capacidade de atendimento ou regras de encaminhamento das unidades.
 - O indicador de rendimento é aproximado e não permite conclusões causais nem individuais.
 
@@ -296,7 +321,7 @@ ftl-projeto-final/
 
 - incorporar relevo e declividade à modelagem dos percursos;
 - avaliar isócronas e diferentes velocidades de caminhada;
-- validar e atualizar o cadastro das UBS e USF;
+- concluir a revisão das UBS e USF e recalcular as distâncias com as localizações validadas;
 - considerar capacidade e funcionamento das unidades;
 - investigar outros modos de deslocamento;
 - aprofundar a análise das desigualdades territoriais;
