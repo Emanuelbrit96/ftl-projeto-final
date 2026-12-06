@@ -170,7 +170,22 @@ uv run python -m http.server 8000 --bind 127.0.0.1 --directory site
 
 Abra **http://localhost:8000/mapa/** no navegador. Para encerrar o servidor, pressione **Ctrl + C**.
 
-### Atualizar os dados do mapa
+### Regenerar a camada de localizações em revisão
+
+Na raiz do projeto, com o ambiente instalado via `uv sync`, execute:
+
+```bash
+uv run python src/preparar_dados_mapa.py --somente-revisao
+```
+
+O comando usa os [limites regionais versionados](site/mapa/dados/pref_bairros.geojson) e dois CSVs em `dados/revisao_cnes_202610/`:
+
+- [correcoes_manuais_localizacao.csv](dados/revisao_cnes_202610/correcoes_manuais_localizacao.csv) reúne as 12 coordenadas propostas, com o código CNES, o nome da unidade, a região registrada, a origem e o status da proposta.
+- [referencia_cnes.csv](dados/revisao_cnes_202610/referencia_cnes.csv) reúne apenas o código, o nome e o tipo provisório dessas 12 unidades, extraídos da revisão cadastral do CNES de outubro de 2026.
+
+O comando dispensa a execução do notebook `13` e atualiza somente `site/mapa/dados/localizacoes_em_revisao.geojson`. Se uma entrada estiver ausente ou inválida, a regeneração é interrompida antes de substituir o GeoJSON.
+
+### Regenerar todos os dados do mapa
 
 O script de preparação valida as bases geográficas, associa bairros e unidades às regiões e exporta os dados para `site/mapa/dados/`. Ele usa os seguintes arquivos:
 
@@ -181,9 +196,8 @@ O script de preparação valida as bases geográficas, associa bairros e unidade
 | Sedes das Prefeituras-Bairro | `dados/brutos/prefeitura/sedes_das_prefeituras_bairro_v1_p.gpkg` |
 | Unidades de saúde tratadas | `dados/processados/ubs_usf_salvador.gpkg` |
 | Indicadores de distância e eSF | `resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv` |
-| Propostas de coordenadas e cadastro revisado | `resultados/tabelas/revisao_unidades_cnes_202610/correcoes_manuais_localizacao.csv` e `revisao_162_com_coordenadas.csv` na mesma pasta |
 
-Os dois CSVs da revisão são arquivos locais gerados pelo notebook `13`. O script confere os 12 códigos CNES, as coordenadas e a associação de cada ponto a uma única Prefeitura-Bairro antes de exportar. A camada opcional é gravada separadamente em `site/mapa/dados/localizacoes_em_revisao.geojson`.
+Além dos dois CSVs versionados da revisão, a exportação completa precisa dos quatro GeoPackages locais listados acima e do CSV consolidado de indicadores, que já está no repositório.
 
 Com essas entradas disponíveis, execute na raiz do projeto:
 

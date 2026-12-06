@@ -1,4 +1,6 @@
+from argparse import ArgumentParser
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import geopandas as gpd
 import pandas as pd
@@ -6,32 +8,7 @@ import numpy as np
 
 # Localiza a raiz independentemente da pasta de execução do comando.
 RAIZ = Path(__file__).resolve().parents[1]
-
-prefeituras = gpd.read_file(
-    RAIZ / "dados/brutos/bairros/prefeitura_bairro.gpkg",
-    layer="prefeituras_bairro_a",
-)
-
-bairros = gpd.read_file(
-    RAIZ / "dados/brutos/bairros/lei_9778_2024_bairros_a.gpkg",
-    layer="delimitacao_de_bairros_oficial",
-)
-
-unidades = gpd.read_file(
-    RAIZ / "dados/processados/ubs_usf_salvador.gpkg",
-    layer="ubs_usf",
-)
-
-indicadores = pd.read_csv(
-    RAIZ / "resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv",
-    sep=";",
-    decimal=",",
-    encoding="utf-8-sig",
-    dtype={
-    "COD_PBR": "string",
-    "competencia_cnes": "string",
-    },
-)
+PASTA_MAPA = RAIZ / "site/mapa/dados"
 
 
 def validar_camada(dados, nome, quantidade, identificador, colunas):
@@ -56,18 +33,23 @@ def validar_camada(dados, nome, quantidade, identificador, colunas):
 
 
 def preparar_localizacoes_em_revisao(prefeituras):
-    pasta = RAIZ / "resultados/tabelas/revisao_unidades_cnes_202610"
+    pasta = RAIZ / "dados/revisao_cnes_202610"
     correcoes = pasta / "correcoes_manuais_localizacao.csv"
-    candidatas = pasta / "revisao_162_com_coordenadas.csv"
+    candidatas = pasta / "referencia_cnes.csv"
     bases = []
     for caminho, quantidade, campos in [
         (correcoes, 12, {
             "CO_CNES", "NO_FANTASIA", "COD_PBR", "latitude_revisada",
             "longitude_revisada", "fonte_revisao", "status_revisao",
         }),
-        (candidatas, 162, {"CO_CNES", "NO_FANTASIA", "rotulo_nome"}),
+        (candidatas, 12, {"CO_CNES", "NO_FANTASIA", "rotulo_nome"}),
     ]:
-        tabela = pd.read_csv(caminho, sep=";", encoding="utf-8-sig", dtype="string")
+        if not caminho.is_file():
+            raise FileNotFoundError(f"Entrada obrigatória da revisão ausente: {caminho}")
+        try:
+            tabela = pd.read_csv(caminho, sep=";", encoding="utf-8-sig", dtype="string")
+        except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeError) as erro:
+            raise ValueError(f"{caminho.name}: CSV inválido: {erro}") from erro
         faltantes = campos - set(tabela.columns)
         if faltantes:
             raise ValueError(f"{caminho.name}: colunas ausentes: {sorted(faltantes)}")
@@ -147,6 +129,62 @@ def preparar_localizacoes_em_revisao(prefeituras):
     return pontos.assign(PREF_BAIRR=associadas["PREF_BAIRR"])[
         [*campos_exportados, "geometry"]
     ].rename(columns=campos_exportados)
+
+
+def exportar_localizacoes_em_revisao(localizacoes, pasta):
+    arquivo = pasta / "localizacoes_em_revisao.geojson"
+    localizacoes.to_file(arquivo, driver="GeoJSON", index=False)
+    print(f"Localizações propostas exportadas em EPSG:4326: {len(localizacoes)}.")
+
+
+argumentos = ArgumentParser(description="Regenera os dados do mapa.")
+argumentos.add_argument(
+    "--somente-revisao",
+    action="store_true",
+    help="Regenera as propostas usando os CSVs e os limites regionais versionados.",
+)
+if argumentos.parse_args().somente_revisao:
+    limites = gpd.read_file(PASTA_MAPA / "pref_bairros.geojson").rename(
+        columns={"cod_pbr": "COD_PBR", "nome": "PREF_BAIRR"}
+    )
+    limites = limites.to_crs(epsg=31984)
+    validar_camada(
+        limites, "Prefeituras-Bairro", 10, "COD_PBR",
+        ["COD_PBR", "PREF_BAIRR", "geometry"],
+    )
+    propostas = preparar_localizacoes_em_revisao(limites)
+    with TemporaryDirectory(dir=PASTA_MAPA) as temporaria:
+        exportar_localizacoes_em_revisao(propostas, Path(temporaria))
+        arquivo = Path(temporaria) / "localizacoes_em_revisao.geojson"
+        arquivo.replace(PASTA_MAPA / arquivo.name)
+    raise SystemExit(0)
+
+
+prefeituras = gpd.read_file(
+    RAIZ / "dados/brutos/bairros/prefeitura_bairro.gpkg",
+    layer="prefeituras_bairro_a",
+)
+
+bairros = gpd.read_file(
+    RAIZ / "dados/brutos/bairros/lei_9778_2024_bairros_a.gpkg",
+    layer="delimitacao_de_bairros_oficial",
+)
+
+unidades = gpd.read_file(
+    RAIZ / "dados/processados/ubs_usf_salvador.gpkg",
+    layer="ubs_usf",
+)
+
+indicadores = pd.read_csv(
+    RAIZ / "resultados/tabelas/indicadores_regionais_distancias_esf_202610.csv",
+    sep=";",
+    decimal=",",
+    encoding="utf-8-sig",
+    dtype={
+        "COD_PBR": "string",
+        "competencia_cnes": "string",
+    },
+)
 
 
 validar_camada(
@@ -385,8 +423,10 @@ print(
 )
 
 
-pasta_saida = RAIZ / "site/mapa/dados"
-pasta_saida.mkdir(parents=True, exist_ok=True)
+# Confere todas as exportações antes de substituir os arquivos do mapa.
+PASTA_MAPA.mkdir(parents=True, exist_ok=True)
+pasta_temporaria = TemporaryDirectory(dir=PASTA_MAPA)
+pasta_saida = Path(pasta_temporaria.name)
 
 pref_mapa = (
     prefeituras[["COD_PBR", "PREF_BAIRR", "geometry"]]
@@ -844,6 +884,7 @@ print("CRS exportado:", sedes_exportadas.crs)
 print(f"Tamanho: {arquivo_sedes.stat().st_size / 1024:.1f} KiB")
 print("Campos:", sedes_exportadas.columns.tolist())
 
-arquivo_revisao = pasta_saida / "localizacoes_em_revisao.geojson"
-localizacoes_em_revisao.to_file(arquivo_revisao, driver="GeoJSON", index=False)
-print(f"Localizações propostas exportadas em EPSG:4326: {len(localizacoes_em_revisao)}.")
+exportar_localizacoes_em_revisao(localizacoes_em_revisao, pasta_saida)
+for arquivo in pasta_saida.iterdir():
+    arquivo.replace(PASTA_MAPA / arquivo.name)
+pasta_temporaria.cleanup()
