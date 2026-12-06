@@ -528,6 +528,8 @@ function mostrarMunicipio() {
         { collapsed: false }
     ).addTo(mapa);
 
+    void carregarLocalizacoesEmRevisao(controleCamadas);
+
     const respostaBairros = await fetch("./dados/bairros.geojson");
     if (!respostaBairros.ok) {
         throw new Error(
@@ -690,60 +692,62 @@ function mostrarMunicipio() {
         });
         });
 
-    try {
-      const resposta = await fetch("./dados/localizacoes_em_revisao.geojson");
-      if (!resposta.ok) {
-        throw new Error(`HTTP ${resposta.status}`);
-      }
-      const propostas = await resposta.json();
-      const icone = L.divIcon({
-        className: "marcador-revisao",
-        html: '<span class="simbolo-revisao" aria-hidden="true"></span>',
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
-        popupAnchor: [0, -10]
-      });
-      const localizacoesEmRevisao = L.geoJSON(propostas, {
-        pointToLayer(feature, latlng) {
-          return L.marker(latlng, {
-            pane: "localizacoesEmRevisao",
-            icon: icone,
-            title: `Localização em revisão: ${feature.properties.nome}`
-          });
-        },
-        onEachFeature(feature, marcador) {
-          const ponto = feature.properties;
-          const popup = document.createElement("div");
-          const nome = document.createElement("strong");
-          nome.textContent = ponto.nome;
-          popup.append(nome);
-          for (const texto of [
-            `CNES: ${ponto.codigo_cnes}`,
-            `Tipo cadastral provisório: ${ponto.tipo_provisorio}`,
-            `Prefeitura-Bairro: ${ponto.prefeitura_bairro}`,
-            "Localização proposta por conferência manual do usuário no Google Maps. " +
-              "Este ponto não foi utilizado nos cálculos de distância e proximidade apresentados."
-          ]) {
-            const linha = document.createElement("p");
-            linha.textContent = texto;
-            popup.append(linha);
-          }
-          marcador.bindPopup(popup);
-        }
-      });
-      controleCamadas.addOverlay(
-        localizacoesEmRevisao,
-        "Localizações em revisão — não usadas nos cálculos"
-      );
-    } catch (erro) {
-      console.error("Erro ao carregar localizações em revisão:", erro);
-      document.getElementById("status-revisao").hidden = false;
-    }
-
   } catch (erro) {
     console.error(erro);
     statusMapa.textContent =
       `Erro ao abrir o mapa: ${erro.message}`;
+  }
+}
+
+async function carregarLocalizacoesEmRevisao(controleCamadas) {
+  try {
+    const resposta = await fetch("./dados/localizacoes_em_revisao.geojson");
+    if (!resposta.ok) {
+      throw new Error(`HTTP ${resposta.status}`);
+    }
+    const propostas = await resposta.json();
+    const icone = L.divIcon({
+      className: "marcador-revisao",
+      html: '<span class="simbolo-revisao" aria-hidden="true"></span>',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+      popupAnchor: [0, -10]
+    });
+    const localizacoesEmRevisao = L.geoJSON(propostas, {
+      pointToLayer(feature, latlng) {
+        return L.marker(latlng, {
+          pane: "localizacoesEmRevisao",
+          icon: icone,
+          title: `Localização em revisão: ${feature.properties.nome}`
+        });
+      },
+      onEachFeature(feature, marcador) {
+        const ponto = feature.properties;
+        const popup = document.createElement("div");
+        const nome = document.createElement("strong");
+        nome.textContent = ponto.nome;
+        popup.append(nome);
+        for (const texto of [
+          `CNES: ${ponto.codigo_cnes}`,
+          `Tipo cadastral provisório: ${ponto.tipo_provisorio}`,
+          `Prefeitura-Bairro: ${ponto.prefeitura_bairro}`,
+          "Localização proposta por conferência manual do usuário no Google Maps. " +
+            "Este ponto não foi utilizado nos cálculos de distância e proximidade apresentados."
+        ]) {
+          const linha = document.createElement("p");
+          linha.textContent = texto;
+          popup.append(linha);
+        }
+        marcador.bindPopup(popup);
+      }
+    });
+    controleCamadas.addOverlay(
+      localizacoesEmRevisao,
+      "Localizações em revisão — não usadas nos cálculos"
+    );
+  } catch (erro) {
+    console.error("Erro ao carregar localizações em revisão:", erro);
+    document.getElementById("status-revisao").hidden = false;
   }
 }
 
