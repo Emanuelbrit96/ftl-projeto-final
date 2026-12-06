@@ -276,6 +276,9 @@ function mostrarMunicipio() {
         mapa.createPane("unidades");
         mapa.getPane("unidades").style.zIndex = "450";
 
+        mapa.createPane("localizacoesEmRevisao");
+        mapa.getPane("localizacoesEmRevisao").style.zIndex = "610";
+
         mapa.createPane("bairros");
         mapa.getPane("bairros").style.zIndex = "425";
 
@@ -656,6 +659,11 @@ function mostrarMunicipio() {
             </div>
 
             <div class="item-legenda">
+            <span class="simbolo-revisao" aria-hidden="true"></span>
+            <span>Localização em revisão</span>
+            </div>
+
+            <div class="item-legenda">
             <span class="simbolo-sede" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="1.8">
@@ -681,6 +689,56 @@ function mostrarMunicipio() {
             marcador.setIcon(criarIconeSede());
         });
         });
+
+    try {
+      const resposta = await fetch("./dados/localizacoes_em_revisao.geojson");
+      if (!resposta.ok) {
+        throw new Error(`HTTP ${resposta.status}`);
+      }
+      const propostas = await resposta.json();
+      const icone = L.divIcon({
+        className: "marcador-revisao",
+        html: '<span class="simbolo-revisao" aria-hidden="true"></span>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        popupAnchor: [0, -10]
+      });
+      const localizacoesEmRevisao = L.geoJSON(propostas, {
+        pointToLayer(feature, latlng) {
+          return L.marker(latlng, {
+            pane: "localizacoesEmRevisao",
+            icon: icone,
+            title: `Localização em revisão: ${feature.properties.nome}`
+          });
+        },
+        onEachFeature(feature, marcador) {
+          const ponto = feature.properties;
+          const popup = document.createElement("div");
+          const nome = document.createElement("strong");
+          nome.textContent = ponto.nome;
+          popup.append(nome);
+          for (const texto of [
+            `CNES: ${ponto.codigo_cnes}`,
+            `Tipo cadastral provisório: ${ponto.tipo_provisorio}`,
+            `Prefeitura-Bairro: ${ponto.prefeitura_bairro}`,
+            "Localização proposta por conferência manual do usuário no Google Maps. " +
+              "Este ponto não foi utilizado nos cálculos de distância e proximidade apresentados."
+          ]) {
+            const linha = document.createElement("p");
+            linha.textContent = texto;
+            popup.append(linha);
+          }
+          marcador.bindPopup(popup);
+        }
+      });
+      controleCamadas.addOverlay(
+        localizacoesEmRevisao,
+        "Localizações em revisão — não usadas nos cálculos"
+      );
+    } catch (erro) {
+      console.error("Erro ao carregar localizações em revisão:", erro);
+      document.getElementById("status-revisao").hidden = false;
+    }
 
   } catch (erro) {
     console.error(erro);

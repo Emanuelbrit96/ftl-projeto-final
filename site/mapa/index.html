@@ -90,6 +90,14 @@
             indicadores. Use os filtros para exibir UBS, USF,
             limites dos bairros e sedes das Prefeituras-Bairro.
           </p>
+          <p>
+            A camada opcional de localizações em revisão mostra 12 propostas
+            de coordenadas. Os indicadores e gráficos usam as 142 unidades
+            da camada municipal analisada.
+          </p>
+          <p id="status-revisao" role="status" hidden>
+            A camada de localizações em revisão está indisponível.
+          </p>
 
           <p id="status" role="status">
             Carregando as Prefeituras-Bairro…
@@ -248,10 +256,22 @@
       </p>
 
       <p>
-        As unidades utilizadas no cálculo de distância pertencem
-        à camada municipal com metadados de 2021. O complemento
-        cadastral de equipes do CNES não substituiu essa camada
-        nem alterou os percursos calculados.
+        As distâncias e os indicadores de proximidade foram calculados
+        para 142 unidades: 45 UBS e 97 USF, provenientes da camada
+        municipal com metadados de 2021. O complemento cadastral de
+        equipes do CNES não substituiu essa camada nem alterou
+        os percursos calculados.
+      </p>
+
+      <p>
+        <strong>Limitação de atualização da rede:</strong>
+        o Balanço Soteropolitano 2025, publicado pela SEFAZ,
+        informa 162 unidades de Atenção Primária: 46 UBS e 116 USF.
+        Esse total não foi incorporado aos cálculos de distância.
+        A revisão dos estabelecimentos e de suas localizações está
+        em andamento; os resultados apresentados representam
+        a camada analisada, não a totalidade da rede informada
+        nessa publicação.
       </p>
 
       <a href="https://github.com/Emanuelbrit96/ftl-projeto-final">
